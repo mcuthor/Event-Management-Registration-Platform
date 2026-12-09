@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireOrg } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { seatInfo } from "@/lib/events";
+import { getAppBaseUrl } from "@/lib/appUrl";
 import { fmtDateTime, fmtEventDate, fmtTime } from "@/lib/format";
 import { StatusBadge, btnGhost } from "@/components/ui";
 import StatusActions from "./StatusActions";
@@ -18,7 +19,7 @@ export default async function EventOverviewPage({ params }: { params: { id: stri
   if (!event) notFound();
 
   const seats = seatInfo(event.ticketCategories, event.maxRegistrations);
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+  const baseUrl = getAppBaseUrl();
   const publicUrl = `${baseUrl}/event/${event.slug}`;
 
   return (

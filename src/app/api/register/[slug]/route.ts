@@ -6,6 +6,7 @@ import { HttpError, seatInfo } from "@/lib/events";
 import { validateAnswers } from "@/lib/formAnswers";
 import { makeRegistrationCode, registrationState } from "@/lib/registration";
 import { sendRegistrationEmail } from "@/lib/email";
+import { getAppBaseUrl } from "@/lib/appUrl";
 import { fmtEventDate, fmtTime } from "@/lib/format";
 
 const bodySchema = z.object({
@@ -96,7 +97,7 @@ export async function POST(req: Request, { params }: { params: { slug: string } 
         return { event, category, attendeeName, attendeeEmail };
       });
 
-      const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+      const baseUrl = getAppBaseUrl();
       const { event, category, attendeeName, attendeeEmail } = done;
       const emailSent = await sendRegistrationEmail({
         to: attendeeEmail,
