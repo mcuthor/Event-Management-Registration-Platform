@@ -1,0 +1,159 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+  CANCELLED
+}
+
+enum EventMode {
+  ONLINE
+  OFFLINE
+}
+
+enum SectionType {
+  ABOUT
+  SCHEDULE
+  SPEAKERS
+  SPONSORS
+  VENUE
+  FAQ
+  CONTACT
+}
+
+enum FieldType {
+  TEXT
+  TEXTAREA
+  EMAIL
+  PHONE
+  NUMBER
+  DROPDOWN
+  RADIO
+  CHECKBOX
+  DATE
+}
+
+model Organization {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  phone        String
+  passwordHash String
+  logoUrl      String?
+  description  String   @default("")
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  events Event[]
+}
+
+model Event {
+  id               String      @id @default(cuid())
+  orgId            String
+  title            String
+  slug             String      @unique
+  description      String      @default("")
+  category         String
+  date             DateTime    @db.Date
+  startTime        String // "HH:mm"
+  endTime          String // "HH:mm"
+  mode             EventMode   @default(OFFLINE)
+  venue            String?
+  onlineLink       String?
+  organizerName    String
+  contactEmail     String
+  contactPhone     String?
+  bannerUrl        String?
+  logoUrl          String?
+  status           EventStatus @default(DRAFT)
+  maxRegistrations Int? // null = limited only by ticket categories
+  regStart         DateTime?
+  regEnd           DateTime?
+  theme            Json        @default("{}") // template, colors, font
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  organization     Organization     @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  sections         EventSection[]
+  formFields       FormField[]
+  ticketCategories TicketCategory[]
+  registrations    Registration[]
+
+  @@index([orgId, status])
+  @@index([orgId, date])
+}
+
+model EventSection {
+  id        String      @id @default(cuid())
+  eventId   String
+  type      SectionType
+  title     String?
+  order     Int
+  isVisible Boolean     @default(true)
+  content   Json        @default("{}")
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, order])
+}
+
+model FormField {
+  id          String    @id @default(cuid())
+  eventId     String
+  label       String
+  type        FieldType
+  required    Boolean   @default(false)
+  placeholder String?
+  options     Json? // string[] for DROPDOWN / RADIO / CHECKBOX
+  validation  Json? // { minLength, maxLength, min, max }
+  order       Int
+  isLocked    Boolean   @default(false) // name + email can't be removed
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, order])
+}
+
+model TicketCategory {
+  id          String  @id @default(cuid())
+  eventId     String
+  name        String
+  description String?
+  quantity    Int
+
+  event         Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  registrations Registration[]
+
+  @@index([eventId])
+}
+
+model Registration {
+  id               String   @id @default(cuid())
+  registrationCode String   @unique
+  eventId          String
+  ticketCategoryId String
+  // Denormalised from the form so search, filter, CSV and emails stay simple.
+  attendeeName     String
+  attendeeEmail    String
+  attendeePhone    String?
+  // Every submitted field: { [formFieldId]: value }
+  answers          Json
+  createdAt        DateTime @default(now())
+
+  event          Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  ticketCategory TicketCategory @relation(fields: [ticketCategoryId], references: [id])
+
+  @@unique([eventId, attendeeEmail]) // one registration per email per event
+  @@index([eventId, createdAt])
+  @@index([ticketCategoryId])
+}
