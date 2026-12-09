@@ -8,6 +8,7 @@ Event management and registration platform (Addon Shareware assignment).
 - Auth: bcrypt password hashes, JWT (jose) in an httpOnly cookie
 - Zod: one validation schema used on the server (and for client messages)
 - Tailwind CSS, Cloudinary (images)
+  <img width="1356" height="771" alt="image" src="https://github.com/user-attachments/assets/e760e520-1706-44fb-8f81-87f8c9cecfac" />
 
 ## Run locally
 1. `npm install`
@@ -29,8 +30,11 @@ Event creation and registration are implemented. Organizers can build event-spec
 
 ## Registration email
 Email delivery is optional. Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and optionally `EMAIL_FROM` in `.env`. Without `SMTP_HOST`, confirmation details are logged in the server terminal and the confirmation page reports that email could not be sent. Registration is retained if email delivery fails.
+<img width="1836" height="814" alt="image" src="https://github.com/user-attachments/assets/82776e70-7459-4987-838e-b2fe7b47e2fc" />
 
 ## Known gaps
 - Public registration has no rate limiting or CAPTCHA yet.
 - The public event page currently renders only the About, Venue, and Contact sections. The landing-page builder will add the remaining sections, styling, and reordering.
 - Anyone with a registration ID can view its confirmation page.
+  <img width="1180" height="822" alt="image" src="https://github.com/user-attachments/assets/0adb3ff0-4ac8-44bd-b07d-2341a8eae5ed" />
+
