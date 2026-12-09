@@ -17,5 +17,5 @@
     "paths": { "@/*": ["./src/*"] }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules", "eventhub-step2-events", "eventhub-step3-registration"]
+  "exclude": ["node_modules", "eventhub-events", "eventhub-registration"]
 }
