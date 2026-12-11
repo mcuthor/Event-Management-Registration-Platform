@@ -1,6 +1,6 @@
 # EventHub
 
-Event management and registration platform (Addon Shareware assignment).
+Event management and registration platform.
 
 ## Stack
 - Next.js 14 (App Router) + TypeScript: UI and API routes in one repo
